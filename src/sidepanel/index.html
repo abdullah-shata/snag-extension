@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snag — Edge Case Runner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- 1. Header -->
+      <header class="card header-card">
+        <div class="header-left">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-name">Snag</span>
+          </div>
+          <span id="problem-badge" class="badge badge-muted">No problem</span>
+          <span id="cache-badge" class="badge badge-muted">—</span>
+        </div>
+        <div class="header-actions">
+          <button
+            id="refresh-btn"
+            class="icon-btn"
+            type="button"
+            title="Refresh active tab"
+            aria-label="Refresh active tab"
+          >
+            ↻
+          </button>
+          <button
+            id="settings-btn"
+            class="icon-btn"
+            type="button"
+            title="Settings"
+            aria-label="Settings"
+          >
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <!-- Guard / Status Banner -->
+      <div id="status-banner" class="banner hidden" role="status"></div>
+
+      <!-- 2. Code Editor -->
+      <section class="card editor-card">
+        <div class="section-header">
+          <div class="editor-controls">
+            <label for="lang-select" class="sr-only">Language</label>
+            <select id="lang-select" class="select-input">
+              <option value="cpp20">C++ 20</option>
+              <option value="python3">Python 3</option>
+            </select>
+            <span id="quota-label" class="quota-label">Quota: —</span>
+          </div>
+          <button id="run-btn" class="btn btn-primary" type="button">
+            Run Snag
+          </button>
+        </div>
+        <textarea
+          id="code-editor"
+          class="code-editor"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="Paste your C++ 20 or Python 3 solution here..."
+        ></textarea>
+      </section>
+
+      <!-- 3. Checklist -->
+      <section class="card checklist-card">
+        <div class="section-header">
+          <h2 class="section-title">Edge-Case Checklist</h2>
+          <span id="batch-status" class="batch-status">Idle</span>
+        </div>
+        <ul id="checklist-list" class="checklist"></ul>
+        <div class="stress-row">
+          <div class="stress-info">
+            <span class="checklist-name">MAX_N_STRESS</span>
+            <span id="stress-status" class="status-pill status-idle">Idle</span>
+          </div>
+          <button id="stress-btn" class="btn btn-secondary" type="button">
+            Run Stress
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Failure Card -->
+      <section id="failure-card" class="card failure-card hidden">
+        <div class="section-header">
+          <h2 class="section-title failure-title">Snag Caught</h2>
+          <span id="failure-verdict" class="status-pill status-fail">FAILED</span>
+        </div>
+
+        <div class="failure-meta">
+          <div class="meta-item">
+            <span class="meta-label">Failed Category</span>
+            <span id="failure-category" class="meta-value">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Seed</span>
+            <span id="failure-seed" class="meta-value mono">—</span>
+          </div>
+        </div>
+
+        <div class="io-block">
+          <div class="io-header">
+            <span class="meta-label">Input</span>
+            <button id="copy-input-btn" class="btn btn-ghost" type="button">
+              Copy Input
+            </button>
+          </div>
+          <pre id="failure-input" class="io-pre"></pre>
+        </div>
+
+        <div class="io-grid">
+          <div class="io-block">
+            <div class="io-header">
+              <span class="meta-label">Your Output</span>
+            </div>
+            <pre id="failure-actual" class="io-pre"></pre>
+          </div>
+          <div class="io-block">
+            <div class="io-header">
+              <span class="meta-label">Expected Output</span>
+            </div>
+            <pre id="failure-expected" class="io-pre"></pre>
+          </div>
+        </div>
+
+        <div class="failure-actions">
+          <button id="rerun-btn" class="btn btn-primary" type="button">
+            Re-run after fix
+          </button>
+          <button id="report-btn" class="btn btn-ghost" type="button">
+            Report bad expected output
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Settings Modal -->
+    <div
+      id="settings-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="card modal-card">
+        <div class="section-header">
+          <h2 id="settings-title" class="section-title">Settings</h2>
+          <button
+            id="close-settings-btn"
+            class="icon-btn"
+            type="button"
+            aria-label="Close settings"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-text">
+            Snag runs in Practice / Upsolving mode only. Code drafts and
+            preferences stay in local browser storage.
+          </p>
+
+          <div class="meta-item">
+            <span class="meta-label">Optional BYOK Gemini Key</span>
+            <input
+              id="settings-byok-input"
+              class="select-input"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste Gemini API key (optional)"
+            />
+            <span id="byok-status" class="quota-label">Using shared daily quota</span>
+          </div>
+
+          <div class="failure-actions">
+            <button id="save-byok-btn" class="btn btn-primary" type="button">
+              Save Key
+            </button>
+            <button id="clear-byok-btn" class="btn btn-ghost" type="button">
+              Clear Key
+            </button>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-label">Client ID</span>
+            <span id="settings-client-id" class="meta-value mono">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Extension Version</span>
+            <span id="settings-version" class="meta-value mono">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="index.js"></script>
+  </body>
+</html>
